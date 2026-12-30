@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalHeader, PortalNav } from "../components/PortalHeader";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   accountIsAdmin,
@@ -449,26 +450,12 @@ export default function ClientAccountPage() {
 
   return (
     <main className="clientPortalPage">
-      <header className="clientPortalHeader">
-        <a href="/">CHERELLE ELISA</a>
-        <div>
-          <span>{client.name}</span>
-          <button type="button" onClick={logout}>Uitloggen</button>
-        </div>
-      </header>
-
-      <section className="clientPortalHero">
-        <div className="clientPortalHeroInner">
-          <div className="clientPortalHeroCopy">
-            <p className="accountPortalScript">jouw plek</p>
-            <p className="clientPortalEyebrow">Persoonlijke omgeving</p>
-            <h1>Welkom, {client.name.split(" ")[0]}.</h1>
-            <p>
-              Alles voor jouw sessie op één rustige plek. Je antwoorden zijn alleen zichtbaar voor jou en Cherelle.
-            </p>
-          </div>
-
-          <div className="clientHeroStatus">
+      <PortalHeader
+        name={client.name}
+        action={<button type="button" onClick={logout}>Uitloggen</button>}
+        title={`Welkom, ${client.name.split(" ")[0]}.`}
+        description="Alles voor jouw sessie op één rustige plek. Je antwoorden zijn alleen zichtbaar voor jou en Cherelle."
+        status={<>
             <div className="clientHeroStatusHead">
               <span>Jouw intake</span>
               <strong>{submitted ? "Verstuurd" : `${completion}%`}</strong>
@@ -484,35 +471,23 @@ export default function ClientAccountPage() {
             <button type="button" onClick={() => void openPortalSection("intake")}>
               {submitted ? "Bekijk intake" : "Ga verder met intake"} →
             </button>
-          </div>
-        </div>
-      </section>
+        </>}
+      />
 
       <div className="clientPortalWorkspace">
-        <nav className="clientPortalNav" aria-label="Persoonlijke omgeving">
-          {([
+        <PortalNav<PortalSection>
+          items={[
             ["overzicht", "Overzicht"],
             ["berichten", "Berichten"],
             ["intake", "Intake"],
             ["voorbereiding", "Voorbereiding"],
             ["contra", "Contra-indicaties"],
             ["gegevens", "Mijn gegevens"],
-          ] as Array<[PortalSection, string]>).map(([id, label], index) => {
-            const unread = id === "berichten" ? messages.filter((item) => !item.read_at).length : 0;
-            return (
-              <button
-                key={id}
-                type="button"
-                className={section === id ? "isActive" : ""}
-                onClick={() => void openPortalSection(id)}
-              >
-                <span>0{index + 1}</span>
-                <span>{label}</span>
-                {unread > 0 && <strong className="clientNavBadge">{unread}</strong>}
-              </button>
-            );
-          })}
-        </nav>
+          ]}
+          active={section}
+          onSelect={(id) => void openPortalSection(id)}
+          unread={messages.filter((item) => !item.read_at).length}
+        />
 
         <section className="clientPortalPanel">
           {(message || error) && (

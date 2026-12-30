@@ -47,9 +47,10 @@ import {
   loadNewsletterAudience,
   NewsletterAudienceRecipient,
 } from "../../lib/cherelleLegal";
+import Journey from "./klantreis/Journey";
 import styles from "./admin.module.css";
 
-type AdminTab = "overzicht" | "website" | "klanten" | "nieuwsbrief" | "ervaringen" | "teksten" | "beelden";
+type AdminTab = "klantreis" | "overzicht" | "website" | "klanten" | "nieuwsbrief" | "ervaringen" | "teksten" | "beelden";
 
 const FIELD_LABELS: Record<string, string> = {
   hero_sentence_1: "Hero – regel 1",
@@ -190,6 +191,12 @@ export default function CherelleAdminPage() {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<CmsSession | null>(null);
   const [tab, setTab] = useState<AdminTab>("overzicht");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "klantreis") {
+      setTab("klantreis");
+      window.history.replaceState(window.history.state, "", "/admin");
+    }
+  }, []);
   const [content, setContent] = useState<CmsContentMap>({ ...DEFAULT_HOMEPAGE_CONTENT });
   const [reviews, setReviews] = useState<CmsReview[]>([]);
   const [media, setMedia] = useState<Record<string, CmsMedia>>({});
@@ -905,6 +912,7 @@ export default function CherelleAdminPage() {
             ["overzicht", "Overzicht"],
             ["website", "Website bewerken"],
             ["klanten", "Klanten"],
+            ["klantreis", "Klantreis"],
             ["nieuwsbrief", "Nieuwsbrief"],
             ["ervaringen", "Ervaringen"],
           ] as Array<[AdminTab, string]>).map(([id, label]) => (
@@ -917,9 +925,6 @@ export default function CherelleAdminPage() {
               {label}
             </button>
           ))}
-          <button type="button" onClick={() => window.location.assign("/admin/klantreis")}>
-            Klantreis testen
-          </button>
         </nav>
 
         <div className={styles.sidebarBottom}>
@@ -936,6 +941,7 @@ export default function CherelleAdminPage() {
               {tab === "overzicht" && "Overzicht"}
               {tab === "website" && "Website bewerken"}
               {tab === "klanten" && "Klanten"}
+              {tab === "klantreis" && "Klantreis"}
               {tab === "nieuwsbrief" && "Nieuwsbrief"}
               {tab === "ervaringen" && "Ervaringen beheren"}
               {tab === "teksten" && "Teksten wijzigen"}
@@ -951,8 +957,18 @@ export default function CherelleAdminPage() {
           </div>
         )}
 
+        {tab === "klantreis" && <Journey />}
+
         {tab === "klanten" && (
           <div className={styles.clientsAdmin}>
+            <section className={styles.clientInviteCard}>
+              <div>
+                <p className={styles.eyebrow}>Klantreis · testmodus</p>
+                <h2>Bekijk het portaal als klant.</h2>
+                <p>Doorloop een sessie, rittenkaart of traject met fictieve gegevens.</p>
+              </div>
+              <button type="button" className={styles.primaryButton} onClick={() => setTab("klantreis")}>Open klantreis →</button>
+            </section>
             <section className={styles.clientInviteCard}>
               <div>
                 <p className={styles.eyebrow}>Nieuwe klant</p>
