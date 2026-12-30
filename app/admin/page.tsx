@@ -917,6 +917,9 @@ export default function CherelleAdminPage() {
               {label}
             </button>
           ))}
+          <button type="button" onClick={() => window.location.assign("/admin/klantreis")}>
+            Klantreis testen
+          </button>
         </nav>
 
         <div className={styles.sidebarBottom}>
